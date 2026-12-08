@@ -45,16 +45,12 @@ app.use(session({
 app.use(bodyParser.urlencoded({ extended: false }));
 
 const RP_NAME = 'Passkeys Codelab';
-const port = process.env.GLITCH_DEBUGGER ? null : 8080;
+const port = process.env.PORT || 8080;
 
 app.use((req, res, next) => {
-  if (process.env.PROJECT_DOMAIN) {
-    process.env.HOSTNAME = `${process.env.PROJECT_DOMAIN}.glitch.me`;
-  } else {
-    process.env.HOSTNAME = req.hostname;
-  }
+  process.env.HOSTNAME = req.hostname;
   const protocol = process.env.IS_LOCAL ? 'http' : 'https';
-  process.env.ORIGIN = `${protocol}://${process.env.HOSTNAME}${port ? `:${port}` : ''}`;
+  process.env.ORIGIN = `${protocol}://${process.env.HOSTNAME}${process.env.IS_LOCAL ? `:${port}` : ''}`;
   process.env.RP_NAME = RP_NAME;
   if (
     req.get('x-forwarded-proto') &&
@@ -148,7 +144,7 @@ app.get('/test', (req, res) => {
 app.use('/auth', auth);
 
 // listen for req :)
-const listener = app.listen(port || process.env.PORT, (error) => {
+const listener = app.listen(port, (error) => {
   if (error) {
     throw error;
   }
