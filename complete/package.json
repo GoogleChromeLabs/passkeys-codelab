@@ -9,7 +9,7 @@
     "start": "IS_LOCAL=1 node server.mjs"
   },
   "dependencies": {
-    "@babel/core": "^7.28.4",
+    "@babel/core": "^7.29.17",
     "@babel/preset-env": "^7.4.5",
     "@simplewebauthn/server": "^13.3.2",
     "babel-loader": "^10.0.0",
