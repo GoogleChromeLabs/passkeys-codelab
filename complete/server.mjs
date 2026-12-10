@@ -45,16 +45,12 @@ app.use(session({
 app.use(bodyParser.urlencoded({ extended: false }));
 
 const RP_NAME = 'Passkeys Codelab';
-const port = process.env.GLITCH_DEBUGGER ? null : 8080;
+const port = process.env.PORT || 8080;
 
 app.use((req, res, next) => {
-  if (process.env.PROJECT_DOMAIN) {
-    process.env.HOSTNAME = `${process.env.PROJECT_DOMAIN}.glitch.me`;
-  } else {
-    process.env.HOSTNAME = req.hostname;
-  }
+  process.env.HOSTNAME = req.hostname;
   const protocol = process.env.IS_LOCAL ? 'http' : 'https';
-  process.env.ORIGIN = `${protocol}://${process.env.HOSTNAME}${port ? `:${port}` : ''}`;
+  process.env.ORIGIN = `${protocol}://${process.env.HOSTNAME}${process.env.IS_LOCAL ? `:${port}` : ''}`;
   process.env.RP_NAME = RP_NAME;
   if (
     req.get('x-forwarded-proto') &&
@@ -76,7 +72,6 @@ app.get('/', (req, res) => {
   }
   // If the user is not signed in, show `index.html` with id/password form.
   res.render('index.html', {
-    project_name: process.env.PROJECT_NAME,
     title: RP_NAME,
   });
 });
@@ -92,7 +87,6 @@ app.get('/reauth', (req, res) => {
   // Make XHR POST to `/signin`
   res.render('reauth.html', {
     username: username,
-    project_name: process.env.PROJECT_NAME,
     title: RP_NAME,
   });
 });
@@ -106,7 +100,6 @@ app.get('/home', (req, res) => {
   // `home.html` shows sign-out link
   res.render('home.html', {
     displayName: req.session.username,
-    project_name: process.env.PROJECT_NAME,
     title: RP_NAME,
   });
 });
@@ -148,7 +141,7 @@ app.get('/test', (req, res) => {
 app.use('/auth', auth);
 
 // listen for req :)
-const listener = app.listen(port || process.env.PORT, (error) => {
+const listener = app.listen(port, (error) => {
   if (error) {
     throw error;
   }
